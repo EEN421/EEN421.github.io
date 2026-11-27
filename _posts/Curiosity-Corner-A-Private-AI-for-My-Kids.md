@@ -1,7 +1,7 @@
 ---
 layout: post
-title: "Curiosity Corner: A Private AI for My Kids on a Raspberry Pi"
-subtitle: "No cloud. No accounts. No questions leaving the house. The answers are ours."
+title: "Curiosity Corner: A Private AI for Your Kids on a Raspberry Pi"
+subtitle: "No cloud model. No accounts. No monthly bill. The brain runs on a shelf in my house."
 author: Ian D. Hanley
 date: 2026-11-27
 categories: [AI, Self-Hosting, Raspberry Pi]
@@ -20,7 +20,7 @@ So I pointed the Pi at the problem. The brain was already there and already priv
 
 Getting Ollama and Qwen3 onto the Pi in the first place is its own write-up — [I covered that part here](https://www.hanley.cloud/2026-08-17-AI-Sovereignty-on-a-Raspberry-Pi/) — so this one starts from a Pi that already answers on port `11434`, and builds everything the kids actually touch.
 
-So I built **Curiosity Corner**: a kid-friendly front end for the Pi, with big buttons, a cheerful voice, and answers tuned to the age of whoever's asking. No cloud. No accounts. Nothing leaves the house.
+So I built **Curiosity Corner**: a kid-friendly front end for the Pi, with big buttons, a cheerful voice, and answers tuned to the age of whoever's asking. No cloud model, no accounts, no monthly bill — and, with one labeled exception I'll come to, nothing they ask leaves the house.
 
 ![Curiosity Corner welcome screen]({{ site.baseurl }}/assets/img/curiosity-corner/welcome.png)
 
@@ -32,10 +32,14 @@ The whole front end is a single `curiosity-corner.html` file. No React, no build
 
 That's a deliberate choice, not laziness. On a device whose entire job is to be simple and durable, a single static file is the most boring possible thing — and boring is exactly what you want from infrastructure your kids depend on. Nothing to update, nothing to break, nothing with a supply chain.
 
-To serve it, I'm literally just using the standard library:
+Put that one file in a dedicated directory — deliberately *not* your home folder — and serve it with the standard library:
 
 ```bash
-python3 -m http.server 8080 --directory /home/ian
+sudo mkdir -p /srv/curiosity-corner
+sudo cp curiosity-corner.html /srv/curiosity-corner/
+sudo chmod 644 /srv/curiosity-corner/curiosity-corner.html
+
+python3 -m http.server 8080 --directory /srv/curiosity-corner
 ```
 
 Then from any tablet on the home network:
@@ -44,7 +48,7 @@ Then from any tablet on the home network:
 http://brain.local:8080/curiosity-corner.html
 ```
 
-The HTML talks to Ollama's `/api/chat` endpoint over the LAN and streams the response token-by-token into a chat bubble. The only state lives in the browser. Close the tab and it's gone. There's no database, no logging, no history written to disk anywhere on the Pi. I didn't have to build privacy in — I had to not build surveillance in, which is a much easier job.
+The HTML talks to Ollama's `/api/chat` endpoint over the LAN and streams the response token-by-token into a chat bubble. The only state the app keeps lives in the browser tab. There's no database, and the page writes no conversation history to disk — I didn't have to build privacy in so much as decline to build surveillance in. (That's the *application*. The operating system underneath keeps its own operational logs, and I'll be straight about that further down — overclaiming is its own kind of privacy theater.)
 
 ### Letting the tablet reach the brain
 
@@ -57,7 +61,7 @@ sudo systemctl edit ollama
 ```ini
 [Service]
 Environment="OLLAMA_HOST=0.0.0.0"
-Environment="OLLAMA_ORIGINS=*"
+Environment="OLLAMA_ORIGINS=http://brain.local:8080"
 ```
 
 ```bash
@@ -65,7 +69,14 @@ sudo systemctl daemon-reload
 sudo systemctl restart ollama
 ```
 
-`OLLAMA_ORIGINS=*` is comfortable *only* because this never touches the internet. It lives on an isolated segment of my home network, same as the last article's advice. Don't put `11434` on the public internet. I meant it the first time too.
+Resist the wildcard. `OLLAMA_ORIGINS=*` lets *any* page a browser happens to load script requests at your Pi; scoping it to the exact origin the frontend is served from is one cheap line of defense-in-depth. List every origin the kids actually use — if they reach the page by IP as well as hostname, add `http://192.168.4.38:8080` alongside the `brain.local` one.
+
+Two honest caveats, though, because this is the kind of thing that breeds false confidence:
+
+- **CORS is not authentication.** It's a browser-enforced control on which *web origins* can call the API. It does nothing against a script, a `curl`, or anything that isn't a cooperating browser.
+- **Network isolation is not authentication either.** It just shrinks the blast radius.
+
+There's no password on this API. So it lives on an isolated segment of my home network and never, ever touches the public internet. Don't put `11434` on the internet. I meant it the first time too. If you want to do this *properly*, the cleaner architecture is a small reverse proxy (nginx or Caddy) that serves the page **and** proxies `/api/` to Ollama on the same origin — that removes the cross-origin problem entirely and gives you one place to add real auth later. That's the upgrade I'd reach for before this ever grew beyond the living room.
 
 ---
 
@@ -265,13 +276,29 @@ Stack them all and the little ones get their answer in a beat or two. Which, for
 
 ---
 
+## None of This Needs a Pi
+
+Worth saying plainly: the Raspberry Pi isn't load-bearing here. I reached for it because it was sitting in my lab, and because "run a useful SLM on deliberately constrained hardware, privately" sounded like a genuinely fun problem. The constraint *was* the hobby. But nothing about Curiosity Corner is Pi-specific.
+
+The portable core is just two pieces: **Ollama serving a model on your LAN, and one static HTML file.** That runs anywhere Ollama does — a mini PC (an N100 box is a great fit), an old laptop you stopped using, a NAS, a spare desktop, even a Mac. Point the frontend's Ollama address at that machine and you're done.
+
+What changes on roomier hardware is mostly that you get to *delete* effort:
+
+- **The entire "Making It Fast" section largely evaporates.** No overclock, no governor wrangling, no SD-card anxiety. A box with real RAM and an SSD loads models quickly and holds them easily.
+- **You can run bigger models across the board** — 4B on every tier, or an 8B for the older kids — and widen the context windows while you're at it.
+- **Concurrency stops being something to avoid.** With more cores and memory, `OLLAMA_NUM_PARALLEL` becomes reasonable, so two kids really can ask at the same time without taking turns.
+
+What *doesn't* change is everything that matters: the single-file frontend, the age tiers, the systemd units, the fail-closed voice, and the whole privacy posture. Those are hardware-agnostic — they're the actual project. The Pi just happens to be a cheap, silent, low-power way to run it, with a fun engineering constraint baked in. If you've got something beefier gathering dust, use that instead; the rest of this guide applies unchanged.
+
+---
+
 ## It Has to Just Be There
 
 Infrastructure my kids use has a hard requirement: it survives a reboot and comes back on its own. Nobody is going to `ssh` in to start a web server because the power blinked. If it isn't automatic, it doesn't exist.
 
 Ollama's installer already registers a systemd service, so that half is handled. The web server and the tuning each got their own unit.
 
-**The web server:**
+**The web server** — and this is the one process actually listening on the network, so it's worth being deliberate. Two rules: it serves from a dedicated directory, never a home folder, and it runs inside the tightest sandbox systemd will give it.
 
 ```ini
 # /etc/systemd/system/curiosity-corner.service
@@ -281,15 +308,25 @@ After=network.target
 
 [Service]
 Type=simple
-User=ian
-WorkingDirectory=/home/ian
-ExecStart=/usr/bin/python3 -m http.server 8080 --directory /home/ian
+User=www-data
+WorkingDirectory=/srv/curiosity-corner
+ExecStart=/usr/bin/python3 -m http.server 8080 --directory /srv/curiosity-corner
 Restart=on-failure
 RestartSec=5
+
+# Least privilege — it only needs to read static files and bind one port
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
 
 [Install]
 WantedBy=multi-user.target
 ```
+
+`python3 -m http.server` will serve *anything* under its root, so the root is a dedicated `/srv/curiosity-corner` holding exactly one world-readable HTML file — not `/home/ian`, which is full of things a tablet has no business being able to request. The sandbox directives are the rest of the belt and suspenders: `ProtectHome=true` makes `/home` invisible to the process entirely, `ProtectSystem=strict` mounts the whole filesystem read-only beneath it, `PrivateTmp=true` hands it a throwaway `/tmp`, and `NoNewPrivileges=true` means even a compromised server can't escalate. For something whose entire job is to hand out one static file, there's no reason to grant more. You can go further — `DynamicUser=true`, a `SystemCallFilter` allow-list — but those four are the high-value floor, and I'd rather show the floor than a fortress nobody copies.
+
+A candid footnote, since I'd want one from anyone else writing this: the box on my own shelf predates half of this hardening. I'm documenting the build I'd stand behind, not litigating my lab's git history — and calling the gap out beats quietly shipping the weaker config as though it were the lesson.
 
 **The CPU governor**, since Trixie dropped `cpufrequtils`:
 
@@ -365,17 +402,42 @@ And because every browser session keeps its own state in its own tab, there's no
 
 ---
 
-## The Voice — and the One Honest Caveat
+## The Voice — and the Honest Caveats
 
-Half the magic for a pre-reader is that it talks back. Curiosity Corner reads every answer aloud, and it does it entirely on-device using the browser's built-in `SpeechSynthesis` API. No cloud TTS, no streaming audio off the Pi — the text-to-speech runs in the browser on the tablet itself. On an iPad the system voices are genuinely good.
+Half the magic for a pre-reader is that it talks back. Curiosity Corner reads every answer aloud with the browser's built-in `SpeechSynthesis` API, and the microphone button uses its sibling `SpeechRecognition`. Both are convenient. Neither is guaranteed to run on-device — and that's the part most write-ups, including my own first draft, quietly skip.
 
-The microphone button is where I owe you the one honest asterisk in this whole build. Browser **speech-to-text** (`SpeechRecognition`) is *not* guaranteed local. In Chrome and Chromium it ships the captured audio to Google's servers to transcribe. For a project whose entire thesis is "nothing leaves the house," that's a real contradiction, and I'm not going to paper over it.
+**Speech-to-text is the bigger leak.** In Chrome and Chromium, `SpeechRecognition` ships the captured audio off to Google's servers to transcribe. For a project whose whole thesis is that questions stay home, that's a real contradiction and I'm not going to paper over it. There's a newer `SpeechRecognition.processLocally` flag meant to force on-device recognition, but browser support is still thin — treat cloud transcription as the default until you've confirmed otherwise in the exact browser your kids use.
 
-So I made it a deliberate choice, surfaced right in the UI:
+**Text-to-speech is subtler, and I got it wrong at first.** I originally called it "fully local." It isn't, necessarily: whether a voice runs on-device depends on the browser, the OS, and the specific voice chosen — several of the nicer-sounding ones are cloud-backed and stream your text out to be synthesized. The saving grace is that the API tells you. Every voice exposes `SpeechSynthesisVoice.localService`, a boolean for whether it runs locally, so you can insist on an on-device voice instead of hoping for one:
 
-> 🔒 All questions go only to the Ollama model on your local network. Voice input (microphone) may use your browser's cloud speech service — toggle it off or use the keyboard for full privacy.
+```javascript
+const voices = speechSynthesis.getVoices();
 
-The keyboard and the tappable suggestion chips are fully private and always will be. The mic is a convenience with a cloud dependency, clearly labeled, off if you want it off. The genuinely sovereign fix is to run Whisper.cpp or Vosk as a local speech endpoint on the Pi — a whole separate project given the 4B's constraints, and one I'll likely write up on its own.
+const localVoice = voices.find(v => v.localService && v.lang.startsWith('en'))
+                || voices.find(v => v.localService);
+
+// Fail closed: if there's no on-device voice, stay silent rather than let the
+// browser fall back to a default that might be cloud-backed.
+if (!localVoice) {
+  console.warn('No local voice available. Speech disabled.');
+  return;
+}
+
+utter.voice = localVoice;
+speechSynthesis.speak(utter);
+```
+
+The first draft of this had a bug worth dwelling on, because it's the exact shape of mistake that undoes a privacy feature. It ended with `utter.voice = localVoice || null` — and setting `voice` to `null` hands the choice back to the browser, which is free to pick a cloud-backed default. The comment said "don't fall back to a cloud voice"; the code did precisely that. **Failing open is how a privacy control quietly becomes decorative.**
+
+So this version fails *closed*: no local voice, no speech. One more detail matters — `getVoices()` often returns an empty array on the first call while the browser is still loading its voice list, so a robust implementation waits for the `voiceschanged` event and retries rather than concluding "no local voice" prematurely. (The shipped `curiosity-corner.html` does exactly that.)
+
+> Privacy shouldn't depend on which fallback the browser happens to pick. If I can't guarantee a local voice, silence is the correct failure mode.
+
+So here's the honest version of the note I surface in the UI:
+
+> 🔒 Your typed and tapped questions go only to the model on your local network. The microphone — and some voices — may use your browser's cloud speech services. Keep voice off, or use the keyboard, for a fully local session.
+
+The keyboard and the tappable suggestion chips are the fully-local path, always. Voice is a labeled convenience with a possible cloud dependency on *both* the way in and the way out. The genuinely sovereign fix is a local speech stack on the Pi itself — Whisper.cpp for recognition, Piper for synthesis — which is its own project given the 4B's constraints, and one I'll write up separately.
 
 Naming the leak is the security-practitioner move. The worst privacy story is the one that pretends it's airtight.
 
@@ -387,15 +449,34 @@ I've made this argument before about myself. It lands harder when it's about my 
 
 When a child asks a cloud assistant a question, that question becomes someone else's data. It gets logged, associated, retained under a policy you didn't write and can't see, used to train models you'll never audit. We've normalized this so thoroughly that *not* doing it reads as paranoia. A July 2026 reminder — when Hugging Face got hit and a pile of tokens and private model data walked out the door — is just the version of that story that made the news. The quieter version runs every day, and the data is kids' curiosity.
 
-Curiosity Corner doesn't log. It can't, structurally — there's nowhere for a log to go. The conversation lives in a browser tab and evaporates when the tab closes. The model weights sit on an SD card in my house. The answers are generated by a CPU I overclocked myself. If I unplug it, it's gone, and no retention policy anywhere disagrees.
+Curiosity Corner doesn't *collect* anything. The app keeps no database and writes no conversation history to disk — the Q&A lives in a browser tab and isn't persisted by the page. But "doesn't collect" is a more honest claim than "can't log," so let me draw the line precisely. The operating system underneath still keeps operational logs: `journald` captures the web server's access lines and Ollama's service output, so *that a request happened* is on record even though the child's question text isn't written to a store. The browser can restore tabs after a crash or restart, so a conversation isn't guaranteed to vanish the instant a tab closes. And whatever's resident in RAM is resident until it's overwritten. None of that is a cloud keeping your data forever — but it isn't *nothing*, and if you want those operational logs quieter you can drop Ollama's log level and silence `http.server`'s request logging.
 
-That's not a smaller version of the cloud experience. It's a different control plane. The same one the first article was about — just pointed at the people I most want it pointed at.
+What I can say cleanly is the part that actually matters: the model weights sit on an SD card in my house, the answers are generated by a CPU I overclocked myself, and — with cloud-backed voice features disabled — nothing in the application's inference path ships my kids' questions to a third party to be logged, associated, or used for training. Unplug it and there's no copy somewhere else. That's the claim I'll defend — and it's a different claim than "impossible to log," which would have been a lie.
+
+That's not a smaller version of the cloud experience. It's a different control plane — the same one I care about for my own machines, pointed now at the people I most want it pointed at.
+
+---
+
+## Private Doesn't Automatically Mean Safe
+
+Here's the distinction I most want other parent-builders to leave with: **I solved a privacy problem, not a safety problem.** They're different, and it would be dangerous to let the first masquerade as the second.
+
+Everything above is about *where the data goes*. None of it makes the model's *answers* reliable. The age tiers shape how a response sounds — vocabulary, length, complexity — but a system prompt is a stylistic steering wheel, not a safety guardrail. Concretely:
+
+- **Small models hallucinate, confidently.** A 1.7B model will state something false in the exact same cheerful tone it states something true. There's no hedging in its voice for a six-year-old to catch.
+- **The age instructions can be bypassed.** "Pretend you're talking to a grown-up" is often all it takes. The prompts are a default, not a lock.
+- **There's no moderation layer in front of a local model.** The big managed services have teams and filtering devoted to this; my Pi has a one-line system prompt. It can produce inappropriate or outright unsafe advice, and nothing on the device is guaranteed to catch it.
+- **Some questions shouldn't go to a toy at all.** Anything touching health, medicine, dangerous activities, or personal safety needs a trusted adult — not a 4B model on a shelf. That's a rule I'm teaching my kids, not a filter I'm trusting the model to enforce.
+
+So Curiosity Corner is scoped honestly in my house: a **supervised educational companion**, not an authority and not a babysitter. It lives in shared space, used within earshot, the way I'd want any new tool around my kids to be at first. The privacy work keeps their curiosity home; the *supervision* keeps the answers in bounds — and that second part is my job, not the Pi's.
+
+This isn't a disclaimer bolted on at the end. It's the same security-first instinct as the rest of the build: know exactly what your control does and doesn't cover, and never let a solved problem lull you into assuming an adjacent one is solved too.
 
 ---
 
 ## Your Kids' AI Doesn't Have to Be Huge to Be Theirs
 
-Let me be clear-eyed about what this is. A 1.7B/4B quantized model on a $75 computer. It is not going to tutor anyone through calculus. It occasionally gets things charmingly wrong. It is slower than the thing in your pocket.
+Let me be clear-eyed about what this is. A 1.7B/4B quantized model on a $75 computer. It is not going to tutor anyone through calculus. It gets things wrong sometimes — which is exactly why it stays supervised. It is slower than the thing in your pocket.
 
 It is also **ours**, in a way nothing in my pocket is.
 
@@ -424,6 +505,7 @@ If you liked the self-hosting and detection-engineering mindset in this one, the
 - [Ollama](https://ollama.com/) — the local inference runtime
 - [Qwen3 model family](https://ollama.com/library/qwen3) on Ollama
 - [Ollama API reference](https://github.com/ollama/ollama/blob/main/docs/api.md) — `keep_alive`, `think`, and `options`
-- [MDN: Web Speech API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Speech_API) — `SpeechSynthesis` and `SpeechRecognition`
-- [whisper.cpp](https://github.com/ggerganov/whisper.cpp) / [Vosk](https://alphacephei.com/vosk/) — for a future fully-local voice endpoint
+- [MDN: Web Speech API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Speech_API) — including `SpeechSynthesisVoice.localService` and the newer `SpeechRecognition.processLocally`
+- [systemd sandboxing directives](https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html) — the `Protect*`, `PrivateTmp`, and `NoNewPrivileges` options
+- [whisper.cpp](https://github.com/ggerganov/whisper.cpp) (STT) and [Piper](https://github.com/rhasspy/piper) (TTS) — the pieces of a future fully-local voice stack
 - WireGuard — still the right way to reach any of this remotely
