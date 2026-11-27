@@ -191,7 +191,7 @@ Enough JavaScript. What does all of this actually look like to a kid holding a t
 
 **Ages 3–5 — Qwen3 1.7B**
 
-![Ages 3–5: Tell me about dinosaurs](/assets/img/CuriosityCorner/3-5%281%29%281%29.png)
+![Ages 3–5: Tell me about dinosaurs](/assets/img/CuriosityCorner/3-5.png)
 
 **Ages 6–8 — Qwen3 1.7B**
 
