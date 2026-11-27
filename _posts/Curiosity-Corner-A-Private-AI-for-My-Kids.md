@@ -10,6 +10,8 @@ keywords: Microsoft, Sentinel, Defender, Azure, Cloud, Cyber, Security, DevSecOp
 excerpt: "A few months ago I put Qwen3 on a Raspberry Pi and argued the machine was mine. Then my daughters started asking it questions. Here's how the little AI box became Curiosity Corner."
 ---
 
+![Two children exploring a world of questions powered by a Raspberry Pi at home](/assets/img/CuriosityCorner/CuriosityLab.png)
+
 My 4-year-old and my 6-year-old ask approximately nine hundred questions a day. Why is the sky blue. Where do clouds go. Do fish sleep. Is a tomato a fruit or a vegetable (don't).
 
 A few months back I'd put a quantized Qwen3 model on a Raspberry Pi 4B, benchmarked it on Ollama, and come away convinced the little box was genuinely *mine* — no API key, no monthly bill, no off switch that belonged to someone else. It sat on a shelf being quietly impressive and doing nothing in particular. Then it collided with the nine hundred questions.
@@ -22,7 +24,7 @@ Getting Ollama and Qwen3 onto the Pi in the first place is its own write-up — 
 
 So I built **Curiosity Corner**: a kid-friendly front end for the Pi, with big buttons, a cheerful voice, and answers tuned to the age of whoever's asking. No cloud model, no accounts, no monthly bill — and, with one labeled exception I'll come to, nothing they ask leaves the house.
 
-![Curiosity Corner welcome screen]({{ site.baseurl }}/assets/img/curiosity-corner/welcome.png)
+![Actual Curiosity Corner welcome screen with age selector and suggested questions](/assets/img/CuriosityCorner/Curiosity-Corner_UI.png)
 
 ---
 
@@ -136,6 +138,8 @@ The tier boundaries aren't arbitrary. They're loosely mapped to how kids actuall
 
 And here's the move that made the whole thing feel fast: the younger two tiers run the **1.7B** model, the older two run **4B-instruct**. A 4-year-old's "why is the sky blue" does not need a 4-billion-parameter model — the 1.7B answers it just as well and roughly twice as fast. Spend the compute where the complexity actually is.
 
+![Four age tiers routed to Qwen3 1.7B and Qwen3 4B-instruct on one Raspberry Pi](/assets/img/CuriosityCorner/FourAgeTiers.png)
+
 The entire tier system is a single config object in the HTML:
 
 ```javascript
@@ -181,11 +185,35 @@ Here's the full tier matrix:
 | 🌳 Ages 9–11 | qwen3:4b-instruct | 2048 | 300 | 7 exchanges |
 | 🚀 Ages 12+ | qwen3:4b-instruct | 2048 | 450 | 10 exchanges |
 
+### What This Actually Looks Like
+
+Enough JavaScript. What does all of this actually look like to a kid holding a tablet? These are real responses to different questions, one example from each age tier — illustrations of the experience, not a controlled comparison of the models.
+
+**Ages 3–5 — Qwen3 1.7B**
+
+![Ages 3–5: Tell me about dinosaurs](/assets/img/CuriosityCorner/3-5%281%29%281%29.png)
+
+**Ages 6–8 — Qwen3 1.7B**
+
+![Ages 6–8: Why do we have seasons?](/assets/img/CuriosityCorner/6-8.png)
+
+**Ages 9–11 — Qwen3 4B-instruct**
+
+![Ages 9–11: How does gravity work?](/assets/img/CuriosityCorner/9-11.png)
+
+**Ages 12+ — Qwen3 4B-instruct**
+
+![Ages 12+: How does encryption protect data?](/assets/img/CuriosityCorner/12%2B%281%29.png)
+
+![Ages 12+: concluding portion of the encryption response, with speech playback active](/assets/img/CuriosityCorner/12%2B%283%29.png)
+
+*The encryption screenshots show the opening and closing portions of the same response. Notice the increasing vocabulary and depth across the tiers. These are raw model outputs, not vetted textbook explanations.*
+
+The seasons answer could be clearer about which hemisphere tilts toward the Sun, and the gravity answer should distinguish mass from physical size. The encryption example uses a simple letter-shift analogy, not a secure modern cipher. More detail doesn’t automatically mean more accuracy.
+
 There's a quiet bonus to building it this way: the tiers are a runway, not a snapshot. My daughters climb it as they grow — and the 9-month-old asleep down the hall already has a lane waiting at the bottom. The device I built for a 4- and 6-year-old will serve all three with no rework; it just advances them up the ladder as they go.
 
 Notice the system prompts are *tiny*. An earlier draft had ten-line prompts full of polite instructions. On a Pi, every token in that system prompt is a token the CPU has to chew through on **every single request** before it generates a word. Cutting them to a single line each roughly halved the prompt-eval work per question. The model doesn't need a lecture; it needs a lane.
-
-![Age tier selector with four options]({{ site.baseurl }}/assets/img/curiosity-corner/age-tiers.png)
 
 ---
 
@@ -271,6 +299,10 @@ Here's the whole optimization story in one table. These are **levers and their q
 | Trimmed system prompts | Fewer tokens to prompt-eval per request | Medium |
 | 1.7B for younger tiers | Half the parameters to run | Large (those tiers) |
 | Flash attention + threads | Cheaper attention, full core use | Small–medium |
+
+![Illustration of local Qwen3 inference and Raspberry Pi resource optimization](/assets/img/CuriosityCorner/LittleInferenceEngine.png)
+
+*The age-aware frontend is designed for children; the underlying general-purpose models are not child-safety systems.*
 
 Stack them all and the little ones get their answer in a beat or two. Which, for this audience, is the entire ballgame.
 
@@ -441,6 +473,10 @@ The keyboard and the tappable suggestion chips are the fully-local path, always.
 
 Naming the leak is the security-practitioner move. The worst privacy story is the one that pretends it's airtight.
 
+![Optional cloud speech recognition, local Qwen3 inference and fail-closed local speech synthesis](/assets/img/CuriosityCorner/PrivacyBoundary_%20LocalByDefault.png)
+
+*The local inference path stays on the home network. Microphone input may leave it for transcription; speech output does not fall back to a cloud voice.*
+
 ---
 
 ## Self-Hosting Changes the Control Plane — For Them, Too
@@ -492,6 +528,8 @@ And so are the answers.
 My daughters don't know what a control plane is. They know the little box on the shelf answers their questions in a friendly voice, and that it's *theirs*. Their baby brother doesn't know anything yet — but the bottom tier is already there, holding a place for his first *why*. One day all three will understand the rest of it — that somebody chose to keep their curiosity at home instead of renting it out.
 
 That's a feature no benchmark measures.
+
+![Illustration of two sisters and their baby brother beside a tablet and Raspberry Pi in a cozy home](/assets/img/CuriosityCorner/ACozyCorner.png)
 
 ---
 
