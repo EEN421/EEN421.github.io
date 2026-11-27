@@ -2,7 +2,7 @@
 layout: post
 title: "Curiosity Corner: A Private AI for Your Kids on a Raspberry Pi"
 subtitle: "No cloud model. No accounts. No monthly bill. The brain runs on a shelf in my house."
-author: Ian D. Hanley
+author: DevSecOpsDad
 date: 2026-11-27
 categories: [AI, Self-Hosting, Raspberry Pi]
 tags: [Raspberry Pi, Ollama, Qwen3, Local AI, SLM, Self-Hosting, Privacy, DevSecOps, Edge AI]
