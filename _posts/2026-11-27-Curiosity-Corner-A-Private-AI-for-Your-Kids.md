@@ -203,13 +203,8 @@ Enough JavaScript. What does all of this actually look like to a kid holding a t
 
 **Ages 12+ — Qwen3 4B-instruct**
 
-![Ages 12+: How does encryption protect data?](/assets/img/CuriosityCorner/12%2B%281%29.png)
+![Ages 12+: How does encryption protect data?](/assets/img/CuriosityCorner/Encryption.png)
 
-![Ages 12+: concluding portion of the encryption response, with speech playback active](/assets/img/CuriosityCorner/12%2B%283%29.png)
-
-*The encryption screenshots show the opening and closing portions of the same response. Notice the increasing vocabulary and depth across the tiers. These are raw model outputs, not vetted textbook explanations.*
-
-The seasons answer could be clearer about which hemisphere tilts toward the Sun, and the gravity answer should distinguish mass from physical size. The encryption example uses a simple letter-shift analogy, not a secure modern cipher. More detail doesn’t automatically mean more accuracy.
 
 There's a quiet bonus to building it this way: the tiers are a runway, not a snapshot. My daughters climb it as they grow — and the 9-month-old asleep down the hall already has a lane waiting at the bottom. The device I built for a 4- and 6-year-old will serve all three with no rework; it just advances them up the ladder as they go.
 
