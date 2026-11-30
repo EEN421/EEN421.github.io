@@ -14,7 +14,7 @@ excerpt: "A few months ago I put Qwen3 on a Raspberry Pi and argued the machine 
 
 My 4-year-old and my 6-year-old ask approximately nine hundred questions a day. Why is the sky blue. Where do clouds go. Do fish sleep. Is a tomato a fruit or a vegetable (don't).
 
-A few months back I'd put a quantized Qwen3 model on a Raspberry Pi 4B, benchmarked it on Ollama, and come away convinced the little box was genuinely *mine* — no API key, no monthly bill, no off switch that belonged to someone else. It sat on a shelf being quietly impressive and doing nothing in particular. Then it collided with the nine hundred questions.
+A few months back I'd put a quantized Qwen3 model on a Raspberry Pi 4B, benchmarked it on Ollama, and came away knowing the little box was genuinely *mine* — no API key, no monthly bill, no off switch that belonged to someone else. It sat on a shelf being quietly impressive and doing nothing in particular. Then it collided with the nine hundred questions.
 
 The path of least resistance for all that curiosity is a smart speaker or a chatbot app. And every time I reached for one, the detection engineer in me flinched. Those questions — what a small child is curious about, in her own words, in her own voice — are about as intimate a telemetry stream as exists. I spend my working life thinking about where data goes and who gets to keep it. I was not about to pipe my kids' curiosity into someone's ad-targeting graph in exchange for a convenient answer.
 
@@ -44,13 +44,13 @@ sudo chmod 644 /srv/curiosity-corner/curiosity-corner.html
 python3 -m http.server 8080 --directory /srv/curiosity-corner
 ```
 
-Then from any tablet on the home network:
+Then from any tablet or smartphone on the home network:
 
 ```
 http://brain.local:8080/curiosity-corner.html
 ```
 
-The HTML talks to Ollama's `/api/chat` endpoint over the LAN and streams the response token-by-token into a chat bubble. The only state the app keeps lives in the browser tab. There's no database, and the page writes no conversation history to disk — I didn't have to build privacy in so much as decline to build surveillance in. (That's the *application*. The operating system underneath keeps its own operational logs, and I'll be straight about that further down — overclaiming is its own kind of privacy theater.)
+The HTML talks to Ollama's `/api/chat` endpoint over the LAN and streams the response token-by-token into a chat bubble. The only state the app keeps lives in the browser tab. There's no database, and the page writes no conversation history to disk — I didn't have to build privacy in so much as decline to build surveillance in. (That's the *application*. The operating system underneath keeps its own operational logs, and I'll be straight about what's logged further down — overclaiming is its own kind of privacy theater.)
 
 ### Letting the tablet reach the brain
 
@@ -71,14 +71,14 @@ sudo systemctl daemon-reload
 sudo systemctl restart ollama
 ```
 
-Resist the wildcard. `OLLAMA_ORIGINS=*` lets *any* page a browser happens to load script requests at your Pi; scoping it to the exact origin the frontend is served from is one cheap line of defense-in-depth. List every origin the kids actually use — if they reach the page by IP as well as hostname, add `http://192.168.4.38:8080` alongside the `brain.local` one.
+Resist the wildcard. `OLLAMA_ORIGINS=*` lets *any* page a browser happens to load script requests at your Pi; scoping it to the exact origin the frontend is served from is one cheap line of defense-in-depth. List every origin the kids actually use — if they reach the page by IP as well as hostname, add `http://192.168.x.x:8080` alongside the `brain.local` one.
 
 Two honest caveats, though, because this is the kind of thing that breeds false confidence:
 
 - **CORS is not authentication.** It's a browser-enforced control on which *web origins* can call the API. It does nothing against a script, a `curl`, or anything that isn't a cooperating browser.
 - **Network isolation is not authentication either.** It just shrinks the blast radius.
 
-There's no password on this API. So it lives on an isolated segment of my home network and never, ever touches the public internet. Don't put `11434` on the internet. I meant it the first time too. If you want to do this *properly*, the cleaner architecture is a small reverse proxy (nginx or Caddy) that serves the page **and** proxies `/api/` to Ollama on the same origin — that removes the cross-origin problem entirely and gives you one place to add real auth later. That's the upgrade I'd reach for before this ever grew beyond the living room.
+There's no password on this API. So it lives on an isolated segment of my home network and never, ever touches the public internet. Don't put `11434` on the internet. If you want to expose this publicly *properly*, the cleaner architecture is a small reverse proxy (nginx or Caddy) that serves the page **and** proxies `/api/` to Ollama on the same origin — that removes the cross-origin problem entirely and gives you one place to add real auth later. That's the upgrade I'd reach for before this ever grew beyond the living room.
 
 ---
 
@@ -136,7 +136,7 @@ The tier boundaries aren't arbitrary. They're loosely mapped to how kids actuall
 - **Ages 9–11 (concrete operational):** categories, sequences, real scientific reasoning. Can handle a defined technical term.
 - **Ages 12+ (formal operational):** abstraction, analogy, multiple perspectives. Paragraphs are fine.
 
-And here's the move that made the whole thing feel fast: the younger two tiers run the **1.7B** model, the older two run **4B-instruct**. A 4-year-old's "why is the sky blue" does not need a 4-billion-parameter model — the 1.7B answers it just as well and roughly twice as fast. Spend the compute where the complexity actually is.
+And here's the move that made the whole thing feel fast: the younger two tiers run the **1.7B** model, the older two run **4B-instruct**. A 4-year-old's "why is the sky blue" does not need a 4-billion-parameter model — the 1.7B answers it just as well and roughly twice as fast. Spend the compute where the complexity is actually warranted.
 
 ![Four age tiers routed to Qwen3 1.7B and Qwen3 4B-instruct on one Raspberry Pi](/assets/img/CuriosityCorner/FourAgeTiers.png)
 
@@ -187,7 +187,7 @@ Here's the full tier matrix:
 
 ### What This Actually Looks Like
 
-Enough JavaScript. What does all of this actually look like to a kid holding a tablet? These are real responses to different questions, one example from each age tier — illustrations of the experience, not a controlled comparison of the models.
+Enough JavaScript. What does all of this actually look like to a kid holding a tablet? These are real responses to different questions, one example from each age tier — illustrations of the experience (not a controlled comparison of the models).
 
 **Ages 3–5 — Qwen3 1.7B**
 
@@ -206,7 +206,7 @@ Enough JavaScript. What does all of this actually look like to a kid holding a t
 ![Ages 12+: How does encryption protect data?](/assets/img/CuriosityCorner/Encryption.png)
 
 
-There's a quiet bonus to building it this way: the tiers are a runway, not a snapshot. My daughters climb it as they grow — and the 9-month-old asleep down the hall already has a lane waiting at the bottom. The device I built for a 4- and 6-year-old will serve all three with no rework; it just advances them up the ladder as they go.
+There's a quiet bonus to building it this way: the tiers are a runway, not a snapshot. My kids climb it as they grow — and the 9-month-old asleep down the hall already has a lane waiting at the bottom. The device I built for a 4- and 6-year-old will serve all three with no rework; it just advances them up the ladder as they go.
 
 Notice the system prompts are *tiny*. An earlier draft had ten-line prompts full of polite instructions. On a Pi, every token in that system prompt is a token the CPU has to chew through on **every single request** before it generates a word. Cutting them to a single line each roughly halved the prompt-eval work per question. The model doesn't need a lecture; it needs a lane.
 
@@ -228,7 +228,7 @@ By default Ollama unloads a model from RAM after five minutes idle. On a Pi read
 
 ### Pre-warm on tier select, not on first question
 
-This one's my favorite little trick. The model doesn't start loading until the first request arrives — which means the very first question of the day always paid the load tax. But we know which model a tier needs *the instant the tier is selected*, before anyone types anything. So I fire a throwaway request the moment a tier pill is tapped:
+This one's a neat little trick. The model doesn't start loading until the first request arrives — which means the very first question of the day always paid the load tax. But we know which model a tier needs *the instant the tier is selected*, before anyone types anything. So I fire a throwaway request the moment a tier pill is tapped:
 
 ```javascript
 function warmModel() {
@@ -255,7 +255,7 @@ On Raspberry Pi OS Trixie the old `cpufrequtils` package is gone, so to make it 
 
 ### Overclock (with a heatsink, please)
 
-Inference is purely CPU-bound, so clock speed converts directly into tokens per second. The Pi 4B is comfortable at 2.0 GHz with real cooling. In `/boot/firmware/config.txt`:
+Inference is purely CPU-bound (in this case), so clock speed converts directly into tokens per second. The Pi 4B is comfortable at 2.0 GHz with real cooling. In `/boot/firmware/config.txt`:
 
 ```ini
 # Overclock
@@ -305,9 +305,9 @@ Stack them all and the little ones get their answer in a beat or two. Which, for
 
 ## None of This Needs a Pi
 
-Worth saying plainly: the Raspberry Pi isn't load-bearing here. I reached for it because it was sitting in my lab, and because "run a useful SLM on deliberately constrained hardware, privately" sounded like a genuinely fun problem. The constraint *was* the hobby. But nothing about Curiosity Corner is Pi-specific.
+Worth saying plainly: the Raspberry Pi isn't load-bearing here. I reached for it because it was sitting in my lab, and because "run a useful SLM on deliberately constrained hardware, privately" sounded like a genuinely fun problem. The *constraint* was the hobby. But nothing about Curiosity Corner is Pi-specific.
 
-The portable core is just two pieces: **Ollama serving a model on your LAN, and one static HTML file.** That runs anywhere Ollama does — a mini PC (an N100 box is a great fit), an old laptop you stopped using, a NAS, a spare desktop, even a Mac. Point the frontend's Ollama address at that machine and you're done.
+The portable core is just two pieces: **Ollama serving a model on your LAN, and one static HTML file.** That runs anywhere Ollama does — a mini PC (an N100 box is a great fit), an old laptop you stopped using, a spare desktop, even a Mac. Point the frontend's Ollama address at that machine and you're done.
 
 What changes on roomier hardware is mostly that you get to *delete* effort:
 
@@ -352,8 +352,6 @@ WantedBy=multi-user.target
 ```
 
 `python3 -m http.server` will serve *anything* under its root, so the root is a dedicated `/srv/curiosity-corner` holding exactly one world-readable HTML file — not `/home/ian`, which is full of things a tablet has no business being able to request. The sandbox directives are the rest of the belt and suspenders: `ProtectHome=true` makes `/home` invisible to the process entirely, `ProtectSystem=strict` mounts the whole filesystem read-only beneath it, `PrivateTmp=true` hands it a throwaway `/tmp`, and `NoNewPrivileges=true` means even a compromised server can't escalate. For something whose entire job is to hand out one static file, there's no reason to grant more. You can go further — `DynamicUser=true`, a `SystemCallFilter` allow-list — but those four are the high-value floor, and I'd rather show the floor than a fortress nobody copies.
-
-A candid footnote, since I'd want one from anyone else writing this: the box on my own shelf predates half of this hardening. I'm documenting the build I'd stand behind, not litigating my lab's git history — and calling the gap out beats quietly shipping the weaker config as though it were the lesson.
 
 **The CPU governor**, since Trixie dropped `cpufrequtils`:
 
@@ -431,7 +429,7 @@ And because every browser session keeps its own state in its own tab, there's no
 
 ## The Voice — and the Honest Caveats
 
-Half the magic for a pre-reader is that it talks back. Curiosity Corner reads every answer aloud with the browser's built-in `SpeechSynthesis` API, and the microphone button uses its sibling `SpeechRecognition`. Both are convenient. Neither is guaranteed to run on-device — and that's the part most write-ups, including my own first draft, quietly skip.
+Half the magic for a pre-reader is that it talks back. Curiosity Corner reads every answer aloud with the browser's built-in `SpeechSynthesis` API, and the microphone button uses its sibling `SpeechRecognition`. Both are convenient. Neither is guaranteed to run on-device — and that's the part most write-ups quietly skip.
 
 **Speech-to-text is the bigger leak.** In Chrome and Chromium, `SpeechRecognition` ships the captured audio off to Google's servers to transcribe. For a project whose whole thesis is that questions stay home, that's a real contradiction and I'm not going to paper over it. There's a newer `SpeechRecognition.processLocally` flag meant to force on-device recognition, but browser support is still thin — treat cloud transcription as the default until you've confirmed otherwise in the exact browser your kids use.
 
@@ -507,9 +505,9 @@ This isn't a disclaimer bolted on at the end. It's the same security-first insti
 
 ## Your Kids' AI Doesn't Have to Be Huge to Be Theirs
 
-Let me be clear-eyed about what this is. A 1.7B/4B quantized model on a $75 computer. It is not going to tutor anyone through calculus. It gets things wrong sometimes — which is exactly why it stays supervised. It is slower than the thing in your pocket.
+Let me be clear-eyed about what this is.:A 1.7B/4B quantized model on a $75 computer. It is not going to tutor anyone through calculus. It gets things wrong sometimes — which is exactly why it stays supervised. 
 
-It is also **ours**, in a way nothing in my pocket is.
+It is also **ours**.
 
 ```
 The model isn't enormous.
@@ -520,7 +518,7 @@ But the questions are theirs.
 And so are the answers.
 ```
 
-My daughters don't know what a control plane is. They know the little box on the shelf answers their questions in a friendly voice, and that it's *theirs*. Their baby brother doesn't know anything yet — but the bottom tier is already there, holding a place for his first *why*. One day all three will understand the rest of it — that somebody chose to keep their curiosity at home instead of renting it out.
+My kids don't know what a control plane is. They know the little box on the shelf answers their questions in a friendly voice, and that it's *theirs*. Their baby brother doesn't know anything yet — but the bottom tier is already there, holding a place for his first *why*. One day all three will understand the rest of it — that somebody chose to keep their curiosity at home instead of renting it out.
 
 That's a feature no benchmark measures.
 
