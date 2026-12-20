@@ -40,7 +40,7 @@ here's what matters for this build:
   repo, and you commit them so your team gets them too.
 - **How it triggers.** The frontmatter `description` is what Claude reads to decide
   when to use the skill. The docs put it plainly: *"Only `description` is
-  recommended so Claude knows when to use the skill."* You can also run any skill
+  recommended so Claude knows when to use the skill."* This is pretty cool, because it's not keyword specific. You just have to sound like you're talking to Commander Riker/your Number One and Claude picks it up in context. You can also run any skill
   directly as `/skill-name`.
 - **How it loads.** This is the part that shapes the design: *"skill descriptions
   are loaded into context so Claude knows what's available, but full skill content
@@ -65,15 +65,12 @@ non-negotiable list:
 - **Accuracy over swagger.** Confident, never reckless. If it doesn't know, it says
   so.
 - **Report failures straight.** Red tests are red tests, in character or not.
-- **Deliverables stay clean.** Code, commit messages, PR bodies, docs, and articles
+- **Deliverables stay clean.** Code, commit messages, PR bodies, and docs
   get zero Star Trek flavor. The character lives only in the conversation.
 - **All standing instructions still apply.** Project rules and "confirm before
   irreversible actions" outrank the bit.
 
 The skill sums it up in one line: *"sound like Riker, work like Claude."*
-
-That's why you're reading this in my voice, not Riker's. The crew helped build this
-article, but it's a deliverable, so the flavor stays out of it.
 
 ## The real value: stations as named operating modes
 
@@ -84,12 +81,12 @@ produces.
 | Station | What it changes | The technique it packages |
 |---|---|---|
 | **Conn** | How much the AI decides on its own | Explicit autonomy levels |
-| **Ops** | Inventory, plan, then a go / no-go call | Current-state checks, planning, a go-ahead before building |
+| **Ops** | Inventory, plan, then a go / no-go call | Current-state and collision checks, planning, a go-ahead before building |
 | **Tactical** | Attack the design | Adversarial review / red-teaming |
 | **Science** | Research and cite; hands off production | Evidence before claims |
 | **Engineering** | Build and repair | Focused execution |
-| **Communications** | Re-key facts for the reader | Writing for the audience |
-| **Counselor** | The risk nobody named | Pre-mortem, checking what can't be undone |
+| **Communications** | Re-key facts for effective comms | Writing for key recipients |
+| **Counselor** | Gut-Check | The risk nobody named | Pre-mortem, checking what can't be undone |
 
 None of these techniques are new. What's new is that each one is now **a single
 word**. "Tactical" replaces a paragraph of red-team instructions I'd otherwise
@@ -100,9 +97,9 @@ Two design choices made this work better than I expected:
 
 **Latitude and work type are separate controls.** The Conn governs how much the AI
 decides on its own; the other stations govern what kind of work it does. I can
-say "take the conn and draft the article," and it drives the whole job without
+say "take the conn and draft the project readme.md according to spec," and it drives the whole job without
 stopping for permission at every step, while still doing writing work rather than
-engineering work.
+engineering work. If necessary, since Number One has the conn, he can coordinate between science and comms stations for fact checking and adjusting the output for a project readme.md, respectively. 
 
 **Routing is on intent, not keywords.** There's no parser. "Red-team this," "how
 would an attacker beat it," and "raise shields" all land at Tactical. When a
@@ -197,8 +194,7 @@ then Ops, then Engineering. I decide that, task by task.
 For a problem that needs care, I might run it through Science to gather the facts
 and Ops to plan it. Engineering builds once Ops gives the go-ahead. If I want a gut
 check against the bigger picture, I ask the Counselor. For a quick fix, I go
-straight to Engineering. For this article's outline, I manned three stations at
-once and told Science and Comms to coordinate with Engineering.
+straight to Engineering. 
 
 **Handing over the conn hands over the orchestration.** When I told the crew to
 run what we'd built past Ops, then take the conn and draft the article, I named
