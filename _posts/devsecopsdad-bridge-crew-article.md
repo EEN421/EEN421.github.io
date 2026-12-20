@@ -1,12 +1,6 @@
 # Give Your AI a Bridge Crew: Structuring Claude Code with Roles, Not Just Prompts
 
-<!--
-DRAFT v4, 2026-12-17. Items marked [TK] need the author before publishing.
-Exhibits are verbatim excerpts from the real build session; do not rewrite them.
--->
-
-> *This article was drafted with Claude from the transcript of the session where I
-> built the skill, then edited by me. Every exhibit is real session output.*
+![CommandChair](/assets/img/BridgeCrew/CommandChair.png)
 
 Every team I've worked on splits the work by role. Someone builds, someone breaks
 it, someone keeps it running, and someone explains it to the people who sign off.
