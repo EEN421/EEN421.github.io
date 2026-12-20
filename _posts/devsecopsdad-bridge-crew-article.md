@@ -1,6 +1,6 @@
 # Give Your AI a Bridge Crew: Structuring Claude Code with Roles, Not Just Prompts
 
-![An empty captain’s chair on the Enterprise bridge, inviting the reader to take command](/assets/img/BridgeCrew/CommandChair.webp)
+![An empty captain’s chair on the Enterprise bridge, inviting the reader to take command](/assets/img/BridgeCrew/CommandChair.png)
 
 Every team I've worked on splits the work by role. Someone builds, someone breaks
 it, someone keeps it running, and someone explains it to the people who sign off.
@@ -66,7 +66,7 @@ non-negotiable list:
 
 The skill sums it up in one line: *"sound like Riker, work like Claude."*
 
-![Commander Riker in the captain’s chair, with the bridge crew at their stations](/assets/img/BridgeCrew/Enterprise-D_Command_Focus.webp)
+![Commander Riker in the captain’s chair, with the bridge crew at their stations](/assets/img/BridgeCrew/Enterprise-D_Command_Focus.png)
 
 ## The real value: stations as named operating modes
 
@@ -89,7 +89,7 @@ word**. "Tactical" replaces a paragraph of red-team instructions I'd otherwise
 forget to write. "Counselor?" gets me a pre-mortem I'd otherwise skip because I'm
 in a hurry. Lowering the cost of good practice is the whole game.
 
-![Worf and Sisko reviewing red-team findings and recommendations](/assets/img/BridgeCrew/Warf.webp)
+![Worf and Sisko reviewing red-team findings and recommendations](/assets/img/BridgeCrew/Warf.png)
 
 Two design choices made this work better than I expected:
 
@@ -134,7 +134,7 @@ Here's a real exchange from the build, after I'd split the skill into three file
 Geordi reported the win. Scotty named the new failure mode the win created. That
 warning became an instruction in the install guide.
 
-![Geordi and Scotty examine a warp-system version mismatch, illustrating the risks of modular upgrades](/assets/img/BridgeCrew/Geordi-Scotty.webp)
+![Geordi and Scotty examine a warp-system version mismatch, illustrating the risks of modular upgrades](/assets/img/BridgeCrew/Geordi-Scotty.png)
 
 ## Stations coordinate: the loop that caught my mistakes
 
@@ -146,7 +146,7 @@ check the docs for every claim I planned to make. It found that my own install
 guide was wrong. I'd written that you must start a new session before Claude Code
 sees a new skill. The docs say skills reload within the session you're in.
 
-![Spock Prime and the younger Spock examine evidence about a subspace anomaly](/assets/img/BridgeCrew/Spock-Debate.webp)
+![Spock Prime and the younger Spock examine evidence about a subspace anomaly](/assets/img/BridgeCrew/Spock-Debate.png)
 
 That error had already spread. Earlier, the Conn station summed up the install in
 one line:
@@ -158,7 +158,7 @@ The crew repeated what the documentation said. That's the lesson: bad docs don't
 stay put, they get repeated with confidence. Research that checks primary sources
 is what stops it ("Shut up, Wesley!").
 
-![Wesley Crusher and Data compare information at a bridge console](/assets/img/BridgeCrew/Shutup-Wesley.webp)
+![Wesley Crusher and Data compare information at a bridge console](/assets/img/BridgeCrew/Shutup-Wesley.png)
 
 **Engineering → Comms.** Real build failures got written down for the next person
 instead of being quietly fixed:
@@ -173,7 +173,7 @@ instead of being quietly fixed:
   four places at once. A size check caught it: the new guide was nearly 10 KB smaller
   than the old one for no reason.
 
-![Uhura reviews and prioritizes communications for different recipients](/assets/img/BridgeCrew/Uhura.webp)
+![Uhura reviews and prioritizes communications for different recipients](/assets/img/BridgeCrew/Uhura.png)
 
 **Comms → Engineering.** Writing the handoff guide exposed what was stale: outdated
 file sizes, a note that had landed inside the wrong list, and an old archive that
@@ -210,7 +210,7 @@ verify every fact the draft would rely on, wrote the draft, and stopped for a
 Counselor check before and after. I got a finished draft and a report, without
 approving each step along the way.
 
-![Counselor Troi provides a second perspective to Captain Picard before a command decision](/assets/img/BridgeCrew/troi-picard.webp)
+![Counselor Troi provides a second perspective to Captain Picard before a command decision](/assets/img/BridgeCrew/troi-picard.png)
 
 ### Why I didn't hard-code the pipeline
 
@@ -299,7 +299,7 @@ the machine it was built on.
 
 ### Revision 3: narrow, slim, correct
 
-![The Enterprise-D in drydock undergoing a modular refit and systems hardening](/assets/img/BridgeCrew/Enterprise_NCC-1701-D.webp)
+![The Enterprise-D in drydock undergoing a modular refit and systems hardening](/assets/img/BridgeCrew/Enterprise_NCC-1701-D.png)
 
 Three changes:
 
@@ -482,7 +482,7 @@ named roles, clear latitude, and guardrails that keep the fun away from the work
 Then comes the part no skill can do for you: orchestrating the crew yourself, and
 knowing when to hand over the conn.
 
-![The Enterprise bridge looking ahead as the ship accelerates to warp](/assets/img/BridgeCrew/Enterprise-D_Bridge_Warp.webp)
+![The Enterprise bridge looking ahead as the ship accelerates to warp](/assets/img/BridgeCrew/Enterprise-D_Bridge_Warp.png)
 
 ---
 
