@@ -469,7 +469,7 @@ that reliable:
 
 ## Try it yourself
 
-[Try it yourself!](/assets/img/BridgeCrew/Starship_Bridge_Command.png)
+![Try it yourself!](/assets/img/BridgeCrew/Starship_Bridge_Command.png)
 
 The skill is on GitHub: [TK: repo URL]
 
