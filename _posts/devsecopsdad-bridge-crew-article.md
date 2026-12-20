@@ -17,8 +17,7 @@ Then I'd sit down with an AI assistant and throw all of that away. One chat, one
 mode, and a lot of re-typing "now pretend you're a security reviewer" or "stop
 coding and just tell me what's going on."
 
-So I built a Claude Code skill that gives my AI a bridge crew. It's a Star Trek
-persona: call it "Number One" and it answers as Commander Riker, my first officer.
+So I built a Claude Code skill that gives my AI a bridge crew. Everyone needs a second in command: call it "Number One" and it answers as Commander Riker, your first officer.
 That part is just for fun. The structure underneath it is what actually changed how
 I use AI, and this article is about that structure.
 
