@@ -154,7 +154,7 @@ one line:
 
 The crew repeated what the documentation said. That's the lesson: bad docs don't
 stay put, they get repeated with confidence. Research that checks primary sources
-is what stops it.
+is what stops it ("Shut up, Wesley!").
 
 **Engineering → Comms.** Real build failures got written down for the next person
 instead of being quietly fixed:
