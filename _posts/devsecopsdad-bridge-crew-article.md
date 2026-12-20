@@ -197,9 +197,9 @@ check against the bigger picture, I ask the Counselor. For a quick fix, I go
 straight to Engineering. 
 
 **Handing over the conn hands over the orchestration.** When I told the crew to
-run what we'd built past Ops, then take the conn and draft the article, I named
+run what we'd built past Ops, then take the conn and draft project documentation, I named
 who to keep involved (Science, and regular Counselor checks) but not the order or
-the steps. Riker ran an Ops sweep for conflicts, had Science
+the steps. Riker ran an Ops sweep for conflicts/git collisions, had Science
 verify every fact the draft would rely on, wrote the draft, and stopped for a
 Counselor check before and after. I got a finished draft and a report, without
 approving each step along the way.
