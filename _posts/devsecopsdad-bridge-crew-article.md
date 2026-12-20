@@ -82,7 +82,7 @@ produces.
 | **Science** | Research and cite; hands off production | Evidence before claims |
 | **Engineering** | Build and repair | Focused execution |
 | **Communications** | Re-key facts for effective comms | Writing for key recipients |
-| **Counselor** | Gut-Check | The risk nobody named | Pre-mortem, checking what can't be undone |
+| **Counselor** | Gut-Check/The risk nobody named | Pre-mortem, checking what can't be undone |
 
 None of these techniques are new. What's new is that each one is now **a single
 word**. "Tactical" replaces a paragraph of red-team instructions I'd otherwise
@@ -186,7 +186,7 @@ someone could ship by mistake. Scotty flagged that last one:
 **Tactical and Counselor.** A Tactical-style look at the triggers found that the word
 "Commander" would wake the persona if I asked about the `commander` npm package.
 The Counselor caught that an early outline of this article had me claiming I wrote
-it alone, which wasn't true. That's why there's an authorship note at the top.
+it alone, which wasn't true.
 
 If this sounds familiar, it should. It's the same feedback loop a healthy DevSecOps
 pipeline runs, at the scale of one person and their AI.
