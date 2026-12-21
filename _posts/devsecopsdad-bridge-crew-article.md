@@ -1,3 +1,14 @@
+---
+layout: post
+title: "Give Your AI a Bridge Crew: Structuring Claude Code with Roles, Not Just Prompts"
+subtitle: "No cloud model. No accounts. No monthly bill. The brain runs on a shelf in my house."
+author: DevSecOpsDad
+date: 2026-11-27
+categories: [AI, Self-Hosting, Raspberry Pi]
+tags: [Raspberry Pi, Ollama, Qwen3, Local AI, SLM, Self-Hosting, Privacy, DevSecOps, Edge AI]
+keywords: Microsoft, Sentinel, Defender, Azure, Cloud, Cyber, Security, DevSecOps, KQL, XDR, MXDR, SIEM, Ollama, Raspberry Pi, Qwen3, Local LLM
+excerpt: "A few mo
+
 # Give Your AI a Bridge Crew: Structuring Claude Code with Roles, Not Just Prompts
 
 ![An empty captain’s chair on the Enterprise bridge, inviting the reader to take command](/assets/img/BridgeCrew/CommandChair.png)
