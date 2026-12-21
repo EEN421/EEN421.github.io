@@ -471,9 +471,15 @@ that reliable:
 
 ![Try it yourself!](/assets/img/BridgeCrew/Starship_Bridge_Command.png)
 
-The skill is on GitHub: [TK: repo URL]
+The skill is on GitHub: [EEN421/Claude_Skillz/bridge-crew](https://github.com/EEN421/Claude_Skillz/tree/Main/bridge-crew)
 
-1. Clone the repo and copy its `bridge-crew/` folder into `~/.claude/skills/`.
+1. Clone the repo and copy its `bridge-crew/` folder into `~/.claude/skills/`:
+
+   ```bash
+   git clone https://github.com/EEN421/Claude_Skillz.git
+   cp -r Claude_Skillz/bridge-crew ~/.claude/skills/
+   ```
+
 2. In Claude Code, type `/bridge-crew` or say "Number One, status?" If it doesn't
    show up, run `/reload-skills`.
 3. Post it to a station: "report to engineering," "red-team this," "Counselor?"
@@ -493,6 +499,7 @@ fan project, not affiliated with or endorsed by Paramount.*
 
 ### Sources
 
+- bridge-crew skill on GitHub: https://github.com/EEN421/Claude_Skillz/tree/Main/bridge-crew
 - Claude Code docs, Skills: https://code.claude.com/docs/en/skills
 - "Relics" (TNG): https://en.wikipedia.org/wiki/Relics_(Star_Trek:_The_Next_Generation)
 - "Unification" (TNG): https://en.wikipedia.org/wiki/Unification_(Star_Trek:_The_Next_Generation)
