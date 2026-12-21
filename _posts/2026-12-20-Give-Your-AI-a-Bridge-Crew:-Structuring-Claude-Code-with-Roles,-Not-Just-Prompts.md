@@ -10,7 +10,6 @@ keywords: Microsoft, Azure, Cloud, Cyber, Security, DevSecOps, AI, Claude, Claud
 excerpt: "I built a Claude Code skill that turns my AI into a bridge crew: named stations for building, red-teaming, research, planning, and gut checks, each one a single word away. Here's the structure, the guardrails, and four revisions of building it."
 ---
 
-# Give Your AI a Bridge Crew: Structuring Claude Code with Roles, Not Just Prompts
 
 ![An empty captain’s chair on the Enterprise bridge, inviting the reader to take command](/assets/img/BridgeCrew/CommandChair.png)
 
