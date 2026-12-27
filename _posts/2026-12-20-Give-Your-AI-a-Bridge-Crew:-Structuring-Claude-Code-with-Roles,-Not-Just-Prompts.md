@@ -197,7 +197,7 @@ someone could ship by mistake. Scotty flagged that last one:
 **Tactical and Counselor.** A Tactical-style look at the triggers found that the word
 "Commander" would wake the persona if I asked about the `commander` npm package.
 The Counselor caught that an early outline of this article had me claiming I wrote
-it alone, which wasn't true.
+it alone, which wasn't true (I had a whole bridge crew 🖖).
 
 If this sounds familiar, it should. It's the same feedback loop a healthy DevSecOps
 pipeline runs, at the scale of one person and their AI.
