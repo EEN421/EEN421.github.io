@@ -3,7 +3,7 @@ layout: post
 title: "Give Your AI a Bridge Crew: Structuring Claude Code with Roles, Not Just Prompts"
 subtitle: "The persona is the delivery, the stations are the value, and you are the captain."
 author: DevSecOpsDad
-date: 2026-11-27
+date: 2026-12-20
 categories: [AI, DevSecOps, Claude Code]
 tags: [Claude Code, Claude, Skills, AI Agents, Prompt Engineering, Red Teaming, DevSecOps, Star Trek]
 keywords: Microsoft, Azure, Cloud, Cyber, Security, DevSecOps, AI, Claude, Claude Code, Anthropic, Skills, SKILL.md, AI Agents, Red Team, Prompt Engineering, Star Trek
